@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This Maven POM describes a lightweight library built from the Decision‑Fabric AI
+  project.  It exposes a simple API for loading and evaluating DMN rules using
+  the Drools DMN engine.  The library is packaged as a JAR and can be added
+  as a dependency to any Spring Boot micro‑service.  Developers can place
+  decision models under `src/main/resources/rules` in their own service and
+  invoke the provided `DecisionEngine` to execute those models.  See
+  DecisionEngine.java for details.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.decisionfabric</groupId>
+    <artifactId>decision-fabric-library</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>Decision Fabric Library</name>
+    <description>
+        A reusable library extracted from the Decision‑Fabric AI project that
+        provides DMN rule evaluation via the Drools engine.  Suitable for
+        inclusion in Spring Boot micro‑services.  Models should be stored
+        under `src/main/resources/rules` in the consuming application.
+    </description>
+
+    <!-- Require Java 17+ to match the original project while maintaining broad
+         compatibility with Spring Boot micro‑services. -->
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <!-- Use the same Drools version as the Decision‑Fabric project for
+             compatibility. -->
+        <drools.version>9.44.0.Final</drools.version>
+        <slf4j.version>2.0.9</slf4j.version>
+        <logback.version>1.4.11</logback.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Drools core and DMN dependencies -->
+        <dependency>
+            <groupId>org.kie</groupId>
+            <artifactId>kie-api</artifactId>
+            <version>${drools.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.drools</groupId>
+            <artifactId>drools-core</artifactId>
+            <version>${drools.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kie</groupId>
+            <artifactId>kie-dmn-core</artifactId>
+            <version>${drools.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kie</groupId>
+            <artifactId>kie-dmn-feel</artifactId>
+            <version>${drools.version}</version>
+        </dependency>
+
+        <!-- Logging facade and simple implementation -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Optional: JSON processing for sample convenience.  Users can bring
+             their own JSON library if preferred. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.17.0</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- Spring context allows us to use @Component and constructor injection
+             without forcing consumers to configure anything manually.  Spring Boot
+             micro‑services already pull in this dependency, so it will not add
+             unnecessary weight. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <version>6.1.4</version>
+        </dependency>
+        
+        <!-- Spring web support to bundle a generic REST Controller. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <version>3.2.4</version>
+            <!-- Provided scope ensures we do not force web dependencies for non-web apps -->
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Auto‑configuration support for Spring Boot.  Including this allows
+             conditional bean creation and auto‑configuration import via
+             META‑INF/spring.org.springframework.boot.autoconfigure.AutoConfiguration.imports. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <version>3.2.4</version>
+        </dependency>
+        <!-- Include spring-core explicitly to satisfy transitive compilation
+             requirements when the library is used outside of Boot. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
+            <version>6.1.4</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Enforce reproducible builds and attach sources/javadoc. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.2.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.6.3</version>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
